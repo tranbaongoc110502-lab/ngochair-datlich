@@ -96,9 +96,9 @@
   </form>
 
   <section class="card" id="done" hidden>
-    <h2>Còn 1 bước: gửi tin này cho tiệm</h2>
+    <h2 id="doneTitle"></h2>
     <p id="msg"></p>
-    <p>Bấm Sao chép, mở Zalo, dán vào ô chat rồi gửi. Lịch chỉ được giữ khi tiệm trả lời xác nhận.</p>
+    <p id="doneHow"></p>
     <button type="button" class="main" id="copy">Sao chép tin nhắn</button>
     <a class="main" id="zalo" target="_blank" rel="noopener">Mở Zalo của tiệm</a>
     <button type="button" class="main ghost" id="back">Sửa lại</button>
@@ -176,7 +176,9 @@ function showError(text){
   if(text) $("err").scrollIntoView({block:"center"});
 }
 
-$("f").addEventListener("submit", e => {
+const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdCHFXeAd8uw-OnoGrZsQK_8OqLmipSr5VIAGIEhfbhB3Z0Vg/formResponse";
+let sending = false;
+$("f").addEventListener("submit", async e => {
   e.preventDefault();
   fillTimes();
   const services = checked("sv"), day = checked("day")[0], time = checked("time")[0];
@@ -190,6 +192,19 @@ $("f").addEventListener("submit", e => {
   showError(error);
   if(error) return;
   $("msg").textContent = `ĐẶT LỊCH - Ngọc Hair Studio\nTên: ${name}\nSĐT: ${phone}\nDịch vụ: ${services.join(", ")}\nThời gian: ${time} ngày ${day}` + (note ? `\nGhi chú: ${note}` : "");
+  if(sending) return;
+  sending = true;
+  const button = $("f").querySelector("[type=submit]");
+  button.textContent = "Đang gửi...";
+  let sent = true;
+  try { await fetch(FORM, {method:"POST", mode:"no-cors", body:new URLSearchParams({"entry.2104752248": $("msg").textContent})}); }
+  catch { sent = false; }
+  sending = false;
+  button.textContent = "Gửi lịch hẹn";
+  $("doneTitle").textContent = sent ? "Đã gửi lịch cho tiệm ✓" : "Chưa gửi được, bạn gửi qua Zalo giúp tiệm";
+  $("doneHow").textContent = sent
+    ? "Tiệm sẽ liên hệ xác nhận giờ với bạn. Nếu muốn nhắn thêm, bạn bấm Sao chép, mở Zalo, dán vào ô chat rồi gửi."
+    : "Bấm Sao chép, mở Zalo, dán vào ô chat rồi gửi. Lịch chỉ được giữ khi tiệm trả lời xác nhận.";
   $("copy").textContent = "Sao chép tin nhắn";
   $("f").hidden = true; $("done").hidden = false;
   $("done").scrollIntoView();
