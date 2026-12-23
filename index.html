@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặt lịch - Ngọc Hair Studio</title>
+<meta name="claude:search" content="Trang đặt lịch làm tóc của Ngọc Hair Studio. Khách xem mẫu tóc, chọn dịch vụ, ngày, giờ, ghi thông tin rồi sao chép tin nhắn gửi tiệm qua Zalo, và xem đường tới tiệm. Booking page for a hair salon.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:#f5f0eb;color:#2c2420;line-height:1.5}
+  header{background:linear-gradient(rgba(30,20,15,.62),rgba(30,20,15,.85)),url(tiem.jpg) center/cover #3b2c23;color:#fff;padding:34px 0 26px}
+  .wrap{max-width:540px;margin:0 auto;padding:0 16px}
+  .over{margin:0;font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+  h1,h2{font-family:"Times New Roman",serif}
+  h1{font-size:40px;line-height:1.15;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 10px}
+  .badge{display:inline-block;border:1px solid #d8b48c;color:#f0d5b6;letter-spacing:.25em;font-weight:700;font-size:13px;padding:5px 14px;border-radius:4px}
+  header q{display:block;margin-top:12px;font-style:italic}
+  header .sub{margin:4px 0 0}
+  .pill{display:inline-block;margin:10px 6px 0 0;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px;font-size:13px}
+  main{max-width:540px;margin:0 auto;padding:6px 16px 36px}
+  h2{font-size:21px;margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+  h2 b{flex:none;width:28px;height:28px;border-radius:50%;background:#8b6b52;color:#fff;font:700 14px/28px system-ui,sans-serif;text-align:center}
+  .hint{margin:0 0 10px;color:#7d6d63;font-size:14px}
+  .card{background:#fff;border-radius:18px;padding:2px 16px 16px;margin-top:14px;box-shadow:0 4px 18px rgba(70,45,25,.08)}
+  .gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .shot{position:relative;flex:0 0 40%;min-width:0;aspect-ratio:3/4;scroll-snap-align:start;border:0;border-radius:16px;padding:0;overflow:hidden;background:#e5dcd4;font:inherit;cursor:pointer}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot span{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:13px;font-weight:600;text-align:left}
+  dialog{border:0;padding:0;background:transparent;max-width:92vw}
+  dialog img{max-width:92vw;max-height:88vh;border-radius:12px;display:block}
+  dialog::backdrop{background:rgba(0,0,0,.88)}
+  #offer{background:#fbeee8;border:1px solid #e6c3b4}
+  #now{display:block;width:100%;margin-top:14px;padding:14px 18px;border:0;border-radius:16px;background:#8b6b52;color:#fff;font:inherit;text-align:left;cursor:pointer}
+  #now strong{display:block;font-size:17px}
+  #now small{opacity:.88}
+  #now strong::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#7ee29a;margin-right:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  .chips label{flex:none}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .chips span{display:block;text-align:center;padding:9px 15px;border:1px solid #ddd0c5;border-radius:999px;cursor:pointer}
+  #days span{white-space:pre-line;border-radius:14px;min-width:66px;padding:8px 6px;font-size:13px;line-height:1.55}
+  #days span::first-line{color:inherit;opacity:.75}
+  #times span{border-radius:12px;min-width:68px;padding:8px 10px}
+  .chips input:checked+span{background:#8b6b52;border-color:#8b6b52;color:#fff}
+  .chips input:focus-visible+span{outline:2px solid #2c2420;outline-offset:1px}
+  .field{display:block;font-weight:600;margin:10px 0 4px}
+  input:not([type=checkbox]):not([type=radio]),textarea{width:100%;font:inherit;padding:12px;border:1px solid #ddd0c5;border-radius:10px;background:#f8f4f0;color:inherit}
+  .main{display:block;width:100%;margin-top:14px;padding:14px;border:1px solid #8b6b52;border-radius:12px;background:#8b6b52;color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+  .main.ghost{background:transparent;color:#8b6b52}
+  .note{color:#7d6d63;font-size:13px}
+  #err{color:#b3261e}
+  #msg{white-space:pre-wrap;background:#f5f0eb;border-radius:10px;padding:12px;user-select:all}
+  .find{padding:0;overflow:hidden}
+  .find>img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .find>div{padding:0 16px 16px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}.row .main{width:auto;flex:1}
+  footer{text-align:center;color:#7d6d63;font-size:13px;margin-top:20px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="over">Salon làm tóc nữ Yên Bái</p>
+    <h1>Ngọc Hair Studio</h1>
+    <span class="badge">ĐẶT LỊCH</span>
+    <q>Trẻ đẹp - Sang trọng - Chuyên nghiệp - Tận tâm</q>
+    <p class="sub">Đặt lịch làm tóc nhanh, tiệm xác nhận lại với bạn qua Zalo</p>
+    <span class="pill">Tóc ngắn thiết kế · Uốn · Nhuộm · Phục hồi</span>
+    <span class="pill" id="address"></span>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Mẫu tóc tại Ngọc Hair</h2>
+    <p class="hint">Vuốt sang để xem thêm, chạm vào ảnh để xem lớn.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+  <section class="card" id="offer" hidden><h2>Ưu đãi khi đặt lịch trước tại đây</h2><div id="offerText"></div></section>
+
+  <form id="f" novalidate>
+    <button type="button" id="now"><strong>Đặt ngay hôm nay</strong><small>Chọn khung giờ gần nhất, tiệm xác nhận lại với bạn</small></button>
+    <section class="card"><h2><b>1</b>Bạn muốn làm gì?</h2><div class="chips" id="services"></div></section>
+    <section class="card"><h2><b>2</b>Chọn ngày</h2><div class="chips scroll" id="days"></div></section>
+    <section class="card"><h2><b>3</b>Chọn giờ</h2><div class="chips" id="times"></div></section>
+    <section class="card">
+      <h2><b>4</b>Thông tin của bạn</h2>
+      <label class="field" for="name">Họ tên</label><input id="name" autocomplete="name" placeholder="Ví dụ: Nguyễn Thị Hoa">
+      <label class="field" for="phone">Số điện thoại / Zalo</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Số của bạn">
+      <label class="field" for="note">Ghi chú (không bắt buộc)</label><textarea id="note" rows="2" placeholder="Tóc dài hay ngắn, đã nhuộm chưa, kiểu muốn làm..."></textarea>
+      <p id="err" role="alert" hidden></p>
+    </section>
+    <button type="submit" class="main">Gửi lịch hẹn</button>
+    <p class="note">Sau khi gửi, tiệm nhắn Zalo xác nhận lại giờ và tư vấn cho bạn. Giá được báo sau khi tiệm xem tóc của bạn.</p>
+  </form>
+
+  <section class="card" id="done" hidden>
+    <h2>Còn 1 bước: gửi tin này cho tiệm</h2>
+    <p id="msg"></p>
+    <p>Bấm Sao chép, mở Zalo, dán vào ô chat rồi gửi. Lịch chỉ được giữ khi tiệm trả lời xác nhận.</p>
+    <button type="button" class="main" id="copy">Sao chép tin nhắn</button>
+    <a class="main" id="zalo" target="_blank" rel="noopener">Mở Zalo của tiệm</a>
+    <button type="button" class="main ghost" id="back">Sửa lại</button>
+  </section>
+
+  <section class="card find">
+    <img src="tiem.jpg" alt="Mặt tiền tiệm Ngọc Hair Studio">
+    <div>
+      <h2>Tìm tiệm rất dễ</h2>
+      <p id="where"></p>
+      <div class="row">
+        <a class="main" href="https://maps.google.com/?cid=11693818173687148097" target="_blank" rel="noopener">Xem đường đi</a>
+        <a class="main ghost" id="zalo2" target="_blank" rel="noopener">Nhắn Zalo</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+<dialog id="big"><img alt=""></dialog>
+
+<script>
+// ===== THÔNG TIN TIỆM: sửa ở đây =====
+const ZALO = "0385922796";
+const HOTLINE = "0385922796";
+const ADDRESS = "Chợ Trái Hút, An Bình, Văn Yên, Yên Bái (gần Điện Máy Xanh)";
+const OFFER = "";              // nội dung ưu đãi, để trống thì ẩn
+const PHOTOS = [["093","Tóc dài layer bồng bềnh"],["097","Tóc dài thẳng tự nhiên"],["101","Tóc layer uốn đuôi"],["104","Tóc ngắn bồng bềnh"],["103","Tóc ngắn thiết kế"],["110","Bob layer hiện đại"],["111","Bob layer uốn phồng"],["098","Đỏ rượu dài thẳng"],["107","Bob hiện đại"]].map(([f,name]) => ({src:`${f}.jpg`, name}));
+const OPEN = 6, CLOSE = 20;
+const SERVICES = ["Tóc ngắn thiết kế","Cắt tóc","Uốn","Nhuộm","Duỗi","Nối tóc","Phục hồi","Chưa biết làm gì, cần tư vấn"];
+// =====================================
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const chip = (box,type,group,id,value,text) => {
+  const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("span");
+  Object.assign(i,{type, name:group, id, value}); s.textContent = text;
+  l.append(i,s); $(box).append(l); return i;
+};
+const checked = group => [...document.querySelectorAll(`input[name=${group}]:checked`)].map(i => i.value);
+
+SERVICES.forEach((s,n) => chip("services","checkbox","sv","s"+n,s,s));
+
+const WD = ["CN","T2","T3","T4","T5","T6","T7"];
+for(let n=0;n<14;n++){
+  const d = new Date(); d.setDate(d.getDate()+n);
+  const value = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+  const i = chip("days","radio","day","d"+n,value,`${n?WD[d.getDay()]:"Hôm nay"}\n${d.getDate()}\nTh${d.getMonth()+1}`);
+  if(!n) i.checked = true;
+}
+
+function fillTimes(){
+  const keep = checked("time")[0], now = new Date(), today = $("d0").checked;
+  $("times").textContent = "";
+  for(let m=OPEN*60;m<=CLOSE*60;m+=30){
+    if(today && m <= now.getHours()*60+now.getMinutes()) continue;
+    const t = `${pad(Math.floor(m/60))}:${pad(m%60)}`;
+    chip("times","radio","time","t"+m,t,t).checked = t === keep;
+  }
+  if(!$("times").children.length) $("times").textContent = "Hôm nay hết giờ, bạn chọn ngày khác nhé.";
+}
+$("days").addEventListener("change", fillTimes);
+fillTimes();
+
+$("now").addEventListener("click", () => {
+  $("d0").checked = true; fillTimes();
+  const first = document.querySelector("input[name=time]");
+  if(!first) return showError("Hôm nay hết giờ, bạn chọn ngày khác nhé.");
+  first.checked = true;
+  $("services").scrollIntoView({block:"center"});
+});
+
+function showError(text){
+  $("err").textContent = text; $("err").hidden = !text;
+  if(text) $("err").scrollIntoView({block:"center"});
+}
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  fillTimes();
+  const services = checked("sv"), day = checked("day")[0], time = checked("time")[0];
+  const name = $("name").value.trim(), phone = $("phone").value.replace(/[\s.\-]/g,""), note = $("note").value.trim();
+  const error =
+    !services.length ? "Bạn chọn ít nhất 1 dịch vụ nhé." :
+    !day ? "Bạn chọn ngày nhé." :
+    !time ? "Bạn chọn giờ nhé." :
+    !name ? "Bạn cho tiệm xin tên nhé." :
+    !/^(0|\+84)\d{9}$/.test(phone) ? "Số điện thoại chưa đúng, bạn kiểm tra lại nhé." : "";
+  showError(error);
+  if(error) return;
+  $("msg").textContent = `ĐẶT LỊCH - Ngọc Hair Studio\nTên: ${name}\nSĐT: ${phone}\nDịch vụ: ${services.join(", ")}\nThời gian: ${time} ngày ${day}` + (note ? `\nGhi chú: ${note}` : "");
+  $("copy").textContent = "Sao chép tin nhắn";
+  $("f").hidden = true; $("done").hidden = false;
+  $("done").scrollIntoView();
+});
+
+$("copy").addEventListener("click", async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText($("msg").textContent); ok = true; }
+  catch {
+    const r = document.createRange(); r.selectNodeContents($("msg"));
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+    ok = document.execCommand("copy");
+  }
+  $("copy").textContent = ok ? "Đã sao chép ✓" : "Nhấn giữ tin nhắn để sao chép";
+});
+$("back").addEventListener("click", () => { $("done").hidden = true; $("f").hidden = false; });
+
+PHOTOS.forEach(p => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "shot";
+  const img = new Image(); img.src = p.src; img.alt = p.name;
+  const s = document.createElement("span"); s.textContent = p.name;
+  b.append(img,s);
+  b.onclick = () => { $("big").firstElementChild.src = p.src; $("big").showModal(); };
+  $("gallery").append(b);
+});
+$("big").onclick = () => $("big").close();
+
+$("address").textContent = $("where").textContent = ADDRESS;
+if(OFFER){ $("offerText").textContent = OFFER; $("offer").hidden = false; }
+$("zalo").href = $("zalo2").href = "https://zalo.me/"+ZALO;
+$("footer").textContent = `Ngọc Hair Studio · Hotline ${HOTLINE} · Zalo ${ZALO}`;
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
