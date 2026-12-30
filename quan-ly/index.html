@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản lý lịch đặt - Ngọc Hair Studio</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:#f5f0eb;color:#2c2420}
+  header{background:#3b2c23;color:#fff}
+  header>div,main{max-width:640px;margin:0 auto;padding:12px 16px}
+  header>div{display:flex;align-items:center;gap:8px}
+  h1{font-size:20px;margin:0;flex:1}
+  h2{font-size:16px;margin:20px 0 8px}
+  button,input,.nut{font:inherit;border-radius:10px;min-height:44px;padding:9px 14px}
+  button,.nut{border:1px solid #8b6b52;background:#fff;color:#6f523d;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  button:disabled{opacity:.5;cursor:default}
+  .dam{background:#7b5c45;border-color:#7b5c45;color:#fff}
+  header button{background:transparent;color:#fff;border-color:#a78a75}
+  input{width:100%;border:1px solid #cbb9aa;background:#fff;color:inherit}
+  #vao{max-width:340px;margin:14vh auto 0}
+  #vao label{font-weight:600;display:block;margin-bottom:6px}
+  #vao button{width:100%;margin-top:12px}
+  .loi{color:#b3261e;margin:10px 0 0}
+  #tab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #tab button{padding:9px 4px}
+  #tab [aria-pressed=true]{background:#7b5c45;border-color:#7b5c45;color:#fff}
+  .the{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+  .the.mo{opacity:.65}
+  .dau{display:flex;gap:10px;align-items:baseline}
+  .dau time{font-size:22px;font-weight:700}
+  .dau b{flex:1;overflow-wrap:anywhere}
+  .nhan{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:#eee7e1;white-space:nowrap}
+  .nhan.moi{background:#fbe3c8;color:#7a4300}
+  .nhan.chac{background:#dcefdc;color:#1f5a26}
+  .the p{margin:4px 0;white-space:pre-line;overflow-wrap:anywhere}
+  .phu{color:#75645a;font-size:14px}
+  .trung{color:#b3261e;font-weight:600;font-size:14px}
+  .hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .hang>*{flex:1 1 90px}
+  :focus-visible{outline:3px solid #d8944c;outline-offset:2px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Lịch khách đặt</h1>
+  <button id="taiLai" hidden>Tải lại</button>
+  <button id="ra" hidden>Thoát</button>
+</div></header>
+<main>
+  <form id="vao" hidden>
+    <label for="mk" id="nhanMk">Mật khẩu</label>
+    <input id="mk" type="password" autocomplete="current-password" required>
+    <button class="dam">Vào xem lịch</button>
+  </form>
+  <p id="loi" class="loi" role="alert" hidden></p>
+  <section id="lich" hidden>
+    <div id="tab"></div>
+    <p id="day" class="loi" hidden></p>
+    <div id="ds" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+// Link máy chủ Google Apps Script (kết thúc bằng /exec). Không ghi mật khẩu vào đây.
+const MAY_CHU = "https://script.google.com/macros/s/AKfycbzKm5zpX02nO5WJA2VC9Hz1lDK_XLAlKwViy2ctCz7gIkS0Pw_SOKFUmEFo1TJfQJXT0w/exec";
+
+const $ = id => document.getElementById(id);
+const NHO = "ngochair-quan-ly";
+const THU = ["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+let the = localStorage.getItem(NHO), lich = [], tab = "nay", datMoi = false, dangLam = 0;
+
+function tao(ten, lop, chu){
+  const e = document.createElement(ten);
+  if(lop) e.className = lop;
+  if(chu) e.textContent = chu;
+  return e;
+}
+function baoLoi(chu){ $("loi").textContent = chu || ""; $("loi").hidden = !chu; }
+
+async function goi(yc){
+  if(!MAY_CHU) throw new Error("Trang chưa nối với máy chủ.");
+  let kq;
+  try { kq = await (await fetch(MAY_CHU, {method:"POST", body:JSON.stringify({...yc, the})})).json(); }
+  catch { throw new Error("Không tải được, anh kiểm tra mạng rồi thử lại."); }
+  if(kq.dangNhapLai) thoat();
+  if(kq.loi) throw new Error(kq.loi);
+  return kq;
+}
+
+function hien(){
+  $("vao").hidden = !!the;
+  $("lich").hidden = $("taiLai").hidden = $("ra").hidden = !the;
+}
+function thoat(){
+  the = null; lich = []; localStorage.removeItem(NHO); $("ds").textContent = ""; baoLoi(); hien();
+}
+
+function homNay(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function tenNgay(n){
+  const [y,m,d] = n.split("-").map(Number);
+  return `${n === homNay() ? "Hôm nay" : THU[new Date(y,m-1,d).getDay()]}, ${d}/${m}/${y}`;
+}
+const nhom = l => l.ngay > homNay() ? "toi" : l.ngay === homNay() ? "nay" : "qua";
+
+function ve(){
+  $("tab").textContent = "";
+  for(const [ma,ten] of [["nay","Hôm nay"],["toi","Sắp tới"],["qua","Đã qua"]]){
+    const n = lich.filter(l => nhom(l) === ma && l.trangThai !== "Hủy").length;
+    const b = tao("button","",`${ten} (${n})`);
+    b.setAttribute("aria-pressed", ma === tab);
+    b.onclick = () => { tab = ma; ve(); };
+    $("tab").append(b);
+  }
+  const ds = $("ds"), chon = lich.filter(l => nhom(l) === tab);
+  const khoa = l => l.ngay + l.gio;
+  chon.sort((a,b) => (khoa(a) < khoa(b) ? -1 : khoa(a) > khoa(b) ? 1 : a.gui - b.gui) * (tab === "qua" ? -1 : 1));
+  ds.textContent = "";
+  if(!chon.length) ds.append(tao("p","phu","Chưa có lịch nào."));
+  let ngay = null;
+  for(const l of chon){
+    if(l.ngay !== ngay) ds.append(tao("h2","",tenNgay(ngay = l.ngay)));
+    ds.append(veThe(l));
+  }
+}
+
+function veThe(l){
+  const t = tao("article", "the" + (["Đã xong","Hủy"].includes(l.trangThai) ? " mo" : ""));
+  const dau = tao("div","dau");
+  dau.append(tao("time","",l.gio), tao("b","",l.ten),
+    tao("span","nhan" + ({"Mới":" moi","Đã xác nhận":" chac"}[l.trangThai] || ""), l.trangThai));
+  t.append(dau);
+  t.append(tao("p","",l.dichVu));
+  if(l.ghiChu) t.append(tao("p","phu","Ghi chú: " + l.ghiChu));
+  if(l.trangThai !== "Hủy" && lich.some(k => k.ma !== l.ma && k.trangThai !== "Hủy" && k.ngay === l.ngay && k.gio === l.gio))
+    t.append(tao("p","trung","Trùng giờ với khách khác"));
+
+  const hang = tao("div","hang");
+  const goiDien = tao("a","nut","Gọi " + l.sdt); goiDien.href = "tel:" + l.sdt;
+  const zalo = tao("a","nut","Zalo"); zalo.href = "https://zalo.me/" + l.sdt; zalo.target = "_blank"; zalo.rel = "noopener";
+  hang.append(goiDien, zalo);
+  const viec = {"Mới":[["Xác nhận","Đã xác nhận"],["Hủy","Hủy"]], "Đã xác nhận":[["Làm xong","Đã xong"],["Hủy","Hủy"]]}[l.trangThai] || [["Mở lại","Mới"],["Xóa",null]];
+  const hang2 = tao("div","hang");
+  viec.forEach(([chu,moi],i) => {
+    const b = tao("button", i || chu === "Mở lại" ? "" : "dam", chu);
+    b.onclick = async () => {
+      if(!moi && !confirm(`Xóa hẳn lịch của ${l.ten}? Xóa rồi không lấy lại được.`)) return;
+      dangLam++;
+      hang2.querySelectorAll("button").forEach(x => x.disabled = true);
+      baoLoi();
+      try {
+        await goi(moi ? {viec:"doi", ma:l.ma, trangThai:moi} : {viec:"xoa", ma:l.ma});
+        if(moi) l.trangThai = moi; else lich = lich.filter(k => k.ma !== l.ma);
+      } catch(e){ baoLoi(e.message); $("loi").scrollIntoView({block:"center"}); }
+      dangLam--;
+      if(the) ve();
+    };
+    hang2.append(b);
+  });
+  t.append(hang, hang2);
+  return t;
+}
+
+async function tai(){
+  $("taiLai").disabled = true;
+  try {
+    const kq = await goi({viec:"lich"});
+    if(!dangLam && the){   // đang bấm dở một lịch thì thôi, khỏi ghi đè bằng bản cũ
+      lich = kq.lich; baoLoi(); ve();
+      $("day").hidden = kq.day < 80;
+      $("day").textContent = `Kho lịch đã đầy ${kq.day}%, anh xóa bớt lịch đã xong hoặc đã hủy nhé.`;
+    }
+  }
+  catch(e){ baoLoi(e.message); }
+  $("taiLai").disabled = false;
+}
+
+$("vao").onsubmit = async e => {
+  e.preventDefault();
+  const b = $("vao").querySelector("button");
+  b.disabled = true; b.textContent = "Đang vào..."; baoLoi();
+  try {
+    the = (await goi({viec:datMoi ? "datMatKhau" : "vao", matKhau:$("mk").value})).the;
+    localStorage.setItem(NHO, the);
+    $("mk").value = ""; datMoi = false; $("mk").type = "password"; $("nhanMk").textContent = "Mật khẩu"; hien(); await tai();
+  } catch(err){ baoLoi(err.message); }
+  b.disabled = false; b.textContent = datMoi ? "Lưu mật khẩu" : "Vào xem lịch";
+};
+$("taiLai").onclick = tai;
+$("ra").onclick = thoat;
+const tuTai = () => { if(!document.hidden && the && !dangLam) tai(); };
+document.addEventListener("visibilitychange", tuTai);
+setInterval(tuTai, 60000);
+
+// Chủ vừa mở quyền đặt mật khẩu (chạy moDatMatKhau) thì ô đăng nhập thành ô đặt mật khẩu mới.
+async function hoiDatMoi(){
+  try { datMoi = (await goi({viec:"mo"})).datMatKhau; } catch { return; }
+  if(!datMoi) return;
+  thoat();
+  $("nhanMk").textContent = "Đặt mật khẩu mới (ít nhất 8 ký tự)";
+  $("mk").type = "text"; $("mk").autocomplete = "new-password";
+  $("vao").querySelector("button").textContent = "Lưu mật khẩu";
+}
+
+hien();
+if(the) tai();
+hoiDatMoi();
+</script>
+</body>
+</html>
