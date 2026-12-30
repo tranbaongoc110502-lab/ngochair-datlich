@@ -178,7 +178,11 @@ function showError(text){
   if(text) $("err").scrollIntoView({block:"center"});
 }
 
-const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdCHFXeAd8uw-OnoGrZsQK_8OqLmipSr5VIAGIEhfbhB3Z0Vg/formResponse";
+// Link máy chủ lịch (Google Apps Script, kết thúc bằng /exec), giống trong quan-ly/index.html
+const MAY_CHU = "https://script.google.com/macros/s/AKfycbzKm5zpX02nO5WJA2VC9Hz1lDK_XLAlKwViy2ctCz7gIkS0Pw_SOKFUmEFo1TJfQJXT0w/exec";
+// Cùng một khách gửi lại từ trang này (sửa giờ, mạng chập chờn) thì giữ mã cũ để tiệm không nhận hai lịch.
+const MA = {};
+const maMoi = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2,"0")).join("");
 let sending = false;
 $("f").addEventListener("submit", async e => {
   e.preventDefault();
@@ -199,8 +203,10 @@ $("f").addEventListener("submit", async e => {
   const button = $("f").querySelector("[type=submit]");
   button.textContent = "Đang gửi...";
   let sent = true;
-  try { await fetch(FORM, {method:"POST", mode:"no-cors", body:new URLSearchParams({"entry.2104752248": $("msg").textContent})}); }
-  catch { sent = false; }
+  try {
+    const lich = {viec:"dat", ma:MA[name+phone] ??= maMoi(), ten:name, sdt:phone, dichVu:services.join(", "), gio:time, ngay:day.split("/").reverse().join("-"), ghiChu:note};
+    sent = !!(await (await fetch(MAY_CHU, {method:"POST", body:JSON.stringify(lich)})).json()).xong;
+  } catch { sent = false; }
   sending = false;
   button.textContent = "Gửi lịch hẹn";
   $("doneTitle").textContent = sent ? "Đã gửi lịch cho tiệm ✓" : "Chưa gửi được, bạn gửi qua Zalo giúp tiệm";
